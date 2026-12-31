@@ -1,11 +1,16 @@
 import { Injectable } from '@nestjs/common';
+import { MotorCombate } from '../contratos/motor-combate';
 import { ResultadoSimulacionDto, SimulacionDto } from './dto/simulacion.dto';
 
-/** Logica de la API 39. Por ahora devuelve datos falsos. */
+const PARTIDAS = 100;
+
+/** Caso de uso de la API 39. No crea combates ni toca el ranking. */
 @Injectable()
 export class SimulacionService {
-  /** API 39. @param _datos estadisticas de ambos robots. */
-  async simular(_datos: SimulacionDto): Promise<ResultadoSimulacionDto> {
-    return { winrate_a: 0.6, winrate_b: 0.4, promedio_asaltos: 2.5 };
+  constructor(private readonly motor: MotorCombate) {}
+
+  /** @param datos estadisticas de ambos robots. */
+  async simular(datos: SimulacionDto): Promise<ResultadoSimulacionDto> {
+    return this.motor.simular(datos.stats_robot_a, datos.stats_robot_b, PARTIDAS, Math.random);
   }
 }

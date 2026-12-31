@@ -3,6 +3,7 @@ import {
   DecisionCombate,
   EmbargoRobot,
   EntradaAsalto,
+  EntradaGanador,
   MotorCombate,
   ResultadoAsalto,
 } from '../contratos/motor-combate';
@@ -24,8 +25,10 @@ export class MotorSimulado extends MotorCombate {
     };
   }
 
-  decidirGanador(): DecisionCombate | null {
-    return { ganador: 'p1', motivo: MotivoCierre.PUNTOS };
+  decidirGanador({ marcador }: EntradaGanador): DecisionCombate | null {
+    if (marcador.p1 >= 2) return { ganador: 'p1', motivo: MotivoCierre.PUNTOS };
+    if (marcador.p2 >= 2) return { ganador: 'p2', motivo: MotivoCierre.PUNTOS };
+    return null;
   }
 
   listarEmbargos(): EmbargoRobot[] {

@@ -1,12 +1,22 @@
 import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { SuscripcionesRepository } from '../contratos/repositorios';
 import { EstadoSuscripcion } from '../common/enums/arena.enums';
 import { SuscribirDto, SuscripcionCreadaDto } from './dto/suscribir.dto';
 
-/** Logica de la API 40. Por ahora devuelve datos falsos. */
+/** Caso de uso de la API 40. */
 @Injectable()
 export class WebhooksService {
-  /** API 40. @param _datos modulo, url y eventos. */
-  async suscribir(_datos: SuscribirDto): Promise<SuscripcionCreadaDto> {
-    return { suscripcion_id: 'sub_001', estado: EstadoSuscripcion.ACTIVA };
+  constructor(private readonly suscripciones: SuscripcionesRepository) {}
+
+  /** @param datos modulo, url y eventos. */
+  async suscribir(datos: SuscribirDto): Promise<SuscripcionCreadaDto> {
+    const suscripcion = await this.suscripciones.crear({
+      ...datos,
+      suscripcion_id: `sub_${randomUUID()}`,
+      estado: EstadoSuscripcion.ACTIVA,
+      creado_en: new Date(),
+    });
+    return { suscripcion_id: suscripcion.suscripcion_id, estado: suscripcion.estado };
   }
 }

@@ -1,10 +1,11 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { configurarApp } from './app.config';
 
 /** Arranca el servidor de la Arena. */
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api/v1/arena');
+  configurarApp(app);
   await app.listen(process.env.PORT ?? 3000);
 }
 void bootstrap();

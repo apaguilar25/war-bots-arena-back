@@ -1,5 +1,6 @@
 import { Global, Module, Provider } from '@nestjs/common';
 import { MotorCombate } from '../contratos/motor-combate';
+import { MotorCombateReal } from '../motor/motor-combate.service';
 import { ClienteM2, ClienteM3, NotificadorWebhooks } from '../contratos/clientes';
 import {
   CombatesRepository,
@@ -7,7 +8,6 @@ import {
   LiquidacionesRepository,
   SuscripcionesRepository,
 } from '../contratos/repositorios';
-import { MotorSimulado } from './motor-simulado';
 import {
   ClienteM2Simulado,
   ClienteM3Simulado,
@@ -25,7 +25,7 @@ import {
  * cuando tenga la version real.
  */
 const proveedores: Provider[] = [
-  { provide: MotorCombate, useClass: MotorSimulado },
+  { provide: MotorCombate, useClass: MotorCombateReal },
   { provide: ClienteM2, useClass: ClienteM2Simulado },
   { provide: ClienteM3, useClass: ClienteM3Simulado },
   { provide: NotificadorWebhooks, useClass: NotificadorSimulado },

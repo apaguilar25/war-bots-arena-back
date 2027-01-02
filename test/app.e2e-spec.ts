@@ -4,6 +4,20 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configurarApp } from '../src/app.config';
 
+/**
+ * Crea un generador determinístico en [0, 1] a partir de una secuencia cíclica.
+ * @param valores Valores entre 0 y 1 a devolver en orden.
+ * @returns Función compatible con Math.random.
+ */
+function crearAzarFijo(valores: number[]): () => number {
+  let posicion = 0;
+  return () => {
+    const valor = valores[posicion % valores.length];
+    posicion += 1;
+    return valor;
+  };
+}
+
 /** Prueba de integracion: flujo completo por HTTP, con M2 y M3 simulados. */
 describe('Flujo de un combate', () => {
   let app: INestApplication;
@@ -34,14 +48,21 @@ describe('Flujo de un combate', () => {
     const id = creado.body.combate_id;
 
     await request(http).post(`${base}/combates/${id}/finalizar`).expect(409);
-    await request(http)
-      .post(`${base}/combates/ejecutar-asalto`)
-      .send({ combate_id: id, asalto_num: 1 })
-      .expect(200);
-    await request(http)
-      .post(`${base}/combates/ejecutar-asalto`)
-      .send({ combate_id: id, asalto_num: 2 })
-      .expect(200);
+
+    const randomOriginal = Math.random;
+    Math.random = crearAzarFijo([0.8, 0.6, 0.2, 0.8]);
+    try {
+      await request(http)
+        .post(`${base}/combates/ejecutar-asalto`)
+        .send({ combate_id: id, asalto_num: 1 })
+        .expect(200);
+      await request(http)
+        .post(`${base}/combates/ejecutar-asalto`)
+        .send({ combate_id: id, asalto_num: 2 })
+        .expect(200);
+    } finally {
+      Math.random = randomOriginal;
+    }
 
     const fin = await request(http).post(`${base}/combates/${id}/finalizar`).expect(200);
     expect(fin.body.ganador_id).toBe('a');
